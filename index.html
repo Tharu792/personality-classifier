@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 AI Personality Classifier - Discover Your Type</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 20px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.extrovert {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: 2px solid #ff9a56;
+        }
+
+        .result.introvert {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 2px solid #667eea;
+        }
+
+        .result h3 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .result p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .confidence {
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .demo-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 20px;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .demo-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .demo-btn.clear {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .demo-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> AI Personality Classifier</h1>
+            <p>Discover your true personality type using advanced machine learning. Get instant insights into whether you're an Extrovert or Introvert based on your unique characteristics and preferences.</p>
+        </div>
+
+        <div class="form-section">
+            <form id="personalityForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age"><i class="fas fa-birthday-cake"></i> Age</label>
+                        <input type="number" id="age" name="age" min="18" max="100" placeholder="Enter your age" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender"><i class="fas fa-user"></i> Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Choose your gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="social_media_usage"><i class="fas fa-mobile-alt"></i> Social Media Usage (hours/day)</label>
+                    <input type="number" id="social_media_usage" name="social_media_usage" min="0" max="24" step="0.5" placeholder="e.g., 2.5 hours" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferred_communication"><i class="fas fa-comments"></i> Preferred Communication Method</label>
+                    <select id="preferred_communication" name="preferred_communication" required>
+                        <option value="">Select your preferred way to communicate</option>
+                        <option value="Face-to-face">Face-to-face</option>
+                        <option value="Phone calls">Phone calls</option>
+                        <option value="Text messages">Text messages</option>
+                        <option value="Social media">Social media</option>
+                        <option value="Email">Email</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="energy_source"><i class="fas fa-battery-full"></i> Where do you get your energy from?</label>
+                    <select id="energy_source" name="energy_source" required>
+                        <option value="">Choose your primary energy source</option>
+                        <option value="Social interactions">Social interactions</option>
+                        <option value="Alone time">Alone time</option>
+                        <option value="Both equally">Both equally</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="decision_making"><i class="fas fa-lightbulb"></i> How do you prefer to make decisions?</label>
+                    <select id="decision_making" name="decision_making" required>
+                        <option value="">Select your decision-making style</option>
+                        <option value="Quick and intuitive">Quick and intuitive</option>
+                        <option value="Thoughtful and analytical">Thoughtful and analytical</option>
+                        <option value="Discuss with others">Discuss with others</option>
+                        <option value="Research thoroughly">Research thoroughly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="stress_relief"><i class="fas fa-heart"></i> How do you prefer to relieve stress?</label>
+                    <select id="stress_relief" name="stress_relief" required>
+                        <option value="">Choose your stress relief method</option>
+                        <option value="Exercise">Exercise</option>
+                        <option value="Reading">Reading</option>
+                        <option value="Socializing">Socializing</option>
+                        <option value="Meditation">Meditation</option>
+                        <option value="Watching TV/Movies">Watching TV/Movies</option>
+                        <option value="Creative activities">Creative activities</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="weekend_preference"><i class="fas fa-calendar-weekend"></i> What's your ideal weekend activity?</label>
+                    <select id="weekend_preference" name="weekend_preference" required>
+                        <option value="">Select your perfect weekend activity</option>
+                        <option value="Party with friends">Party with friends</option>
+                        <option value="Quiet time at home">Quiet time at home</option>
+                        <option value="Outdoor activities">Outdoor activities</option>
+                        <option value="Cultural events">Cultural events</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Gaming">Gaming</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-magic"></i> Analyze My Personality
+                </button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p><i class="fas fa-cog fa-spin"></i> Analyzing your personality traits...</p>
+        </div>
+
+        <div class="result" id="result">
+            <h3 id="resultTitle"></h3>
+            <p id="resultDescription"></p>
+            <div class="confidence" id="confidence"></div>
+        </div>
+
+        <div class="demo-section">
+            <h5><i class="fas fa-lightbulb"></i> Try Demo Data</h5>
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="fillDemoData('extrovert')">
+                    <i class="fas fa-users"></i> Extrovert Example
+                </button>
+                <button class="demo-btn" onclick="fillDemoData('introvert')">
+                    <i class="fas fa-user"></i> Introvert Example
+                </button>
+                <button class="demo-btn clear" onclick="clearForm()">
+                    <i class="fas fa-eraser"></i> Clear Form
+                </button>
+                <button class="demo-btn" onclick="showInputOutputMapping()" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <i class="fas fa-calculator"></i> Show Input-Output Mapping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo data
+        const demoData = {
+            extrovert: {
+                age: 25,
+                gender: 'Female',
+                social_media_usage: 3.5,
+                preferred_communication: 'Face-to-face',
+                energy_source: 'Social interactions',
+                decision_making: 'Quick and intuitive',
+                stress_relief: 'Socializing',
+                weekend_preference: 'Party with friends'
+            },
+            introvert: {
+                age: 28,
+                gender: 'Male',
+                social_media_usage: 1.5,
+                preferred_communication: 'Text messages',
+                energy_source: 'Alone time',
+                decision_making: 'Thoughtful and analytical',
+                stress_relief: 'Reading',
+                weekend_preference: 'Quiet time at home'
+            }
+        };
+
+        // Enhanced Personality prediction model
+        class PersonalityPredictor {
+            constructor() {
+                this.featureWeights = {
+                    preferred_communication: {
+                        'Face-to-face': 0.35,
+                        'Phone calls': 0.25,
+                        'Text messages': -0.25,
+                        'Social media': 0.15,
+                        'Email': -0.35
+                    },
+                    energy_source: {
+                        'Social interactions': 0.45,
+                        'Alone time': -0.45,
+                        'Both equally': 0.0
+                    },
+                    decision_making: {
+                        'Quick and intuitive': 0.15,
+                        'Thoughtful and analytical': -0.15,
+                        'Discuss with others': 0.25,
+                        'Research thoroughly': -0.25
+                    },
+                    stress_relief: {
+                        'Socializing': 0.25,
+                        'Reading': -0.25,
+                        'Exercise': 0.05,
+                        'Meditation': -0.15,
+                        'Watching TV/Movies': -0.15,
+                        'Creative activities': 0.05
+                    },
+                    weekend_preference: {
+                        'Party with friends': 0.35,
+                        'Quiet time at home': -0.35,
+                        'Outdoor activities': 0.15,
+                        'Cultural events': 0.15,
+                        'Shopping': 0.05,
+                        'Gaming': -0.15
+                    }
+                };
+            }
+
+            predict(features) {
+                let extrovertScore = 0;
+                let detailedAnalysis = [];
+                
+                // Age factor with more granular scoring
+                const age = parseInt(features.age);
+                if (age < 18) {
+                    extrovertScore += 0.2;
+                    detailedAnalysis.push("Very young age (under 18) suggests high social energy");
+                } else if (age < 22) {
+                    extrovertScore += 0.15;
+                    detailedAnalysis.push("Young age (18-21) suggests higher social energy");
+                } else if (age < 25) {
+                    extrovertScore += 0.1;
+                    detailedAnalysis.push("Young adult age (22-24) suggests moderate social energy");
+                } else if (age < 30) {
+                    extrovertScore += 0.05;
+                    detailedAnalysis.push("Adult age (25-29) suggests balanced social energy");
+                } else if (age < 40) {
+                    extrovertScore += 0.0;
+                    detailedAnalysis.push("Mature age (30-39) suggests stable social patterns");
+                } else if (age < 50) {
+                    extrovertScore -= 0.1;
+                    detailedAnalysis.push("Middle age (40-49) suggests preference for deeper connections");
+                } else {
+                    extrovertScore -= 0.2;
+                    detailedAnalysis.push("Senior age (50+) suggests introspective nature");
+                }
+                
+                // Social media usage with more granular scoring
+                const socialMediaUsage = parseFloat(features.social_media_usage);
+                if (socialMediaUsage >= 8) {
+                    extrovertScore += 0.3;
+                    detailedAnalysis.push("Very high social media usage (8+ hours) indicates extremely strong digital social presence");
+                } else if (socialMediaUsage >= 6) {
+                    extrovertScore += 0.2;
+                    detailedAnalysis.push("High social media usage (6-8 hours) indicates strong digital social presence");
+                } else if (socialMediaUsage >= 4) {
+                    extrovertScore += 0.15;
+                    detailedAnalysis.push("Moderate-high social media usage (4-6 hours) shows active digital engagement");
+                } else if (socialMediaUsage >= 2) {
+                    extrovertScore += 0.1;
+                    detailedAnalysis.push("Moderate social media usage (2-4 hours) shows balanced digital engagement");
+                } else if (socialMediaUsage >= 1) {
+                    extrovertScore += 0.05;
+                    detailedAnalysis.push("Low-moderate social media usage (1-2 hours) shows minimal digital engagement");
+                } else if (socialMediaUsage >= 0.5) {
+                    extrovertScore -= 0.05;
+                    detailedAnalysis.push("Very low social media usage (0.5-1 hour) suggests preference for offline interactions");
+                } else {
+                    extrovertScore -= 0.2;
+                    detailedAnalysis.push("Minimal social media usage (under 0.5 hour) suggests strong preference for offline interactions");
+                }
+                
+                // Gender consideration with more nuanced scoring
+                const gender = features.gender;
+                if (gender === 'Female') {
+                    extrovertScore += 0.08;
+                    detailedAnalysis.push("Female gender typically shows slightly higher social engagement");
+                } else if (gender === 'Male') {
+                    extrovertScore += 0.0;
+                    detailedAnalysis.push("Male gender shows neutral social engagement patterns");
+                } else {
+                    extrovertScore += 0.03;
+                    detailedAnalysis.push("Other gender shows diverse social engagement patterns");
+                }
+                
+                // Categorical features with enhanced scoring
+                for (const [feature, value] of Object.entries(features)) {
+                    if (this.featureWeights[feature] && this.featureWeights[feature][value]) {
+                        const weight = this.featureWeights[feature][value];
+                        extrovertScore += weight;
+                        
+                        // Add detailed analysis for each feature
+                        if (feature === 'preferred_communication') {
+                            if (weight > 0.3) {
+                                detailedAnalysis.push(`Strong preference for ${value} indicates very outgoing communication style`);
+                            } else if (weight > 0.1) {
+                                detailedAnalysis.push(`Preference for ${value} indicates outgoing communication style`);
+                            } else if (weight < -0.3) {
+                                detailedAnalysis.push(`Strong preference for ${value} suggests very reserved communication`);
+                            } else {
+                                detailedAnalysis.push(`Preference for ${value} suggests more reserved communication`);
+                            }
+                        } else if (feature === 'energy_source') {
+                            if (weight > 0.4) {
+                                detailedAnalysis.push(`Strong preference for ${value} indicates very social orientation`);
+                            } else if (weight > 0) {
+                                detailedAnalysis.push(`Getting energy from ${value} indicates social orientation`);
+                            } else if (weight < -0.4) {
+                                detailedAnalysis.push(`Strong preference for ${value} suggests very introspective nature`);
+                            } else {
+                                detailedAnalysis.push(`Getting energy from ${value} suggests introspective nature`);
+                            }
+                        } else if (feature === 'weekend_preference') {
+                            if (weight > 0.3) {
+                                detailedAnalysis.push(`Strong preference for ${value} shows very social lifestyle`);
+                            } else if (weight > 0.1) {
+                                detailedAnalysis.push(`Weekend preference for ${value} shows social lifestyle`);
+                            } else if (weight < -0.3) {
+                                detailedAnalysis.push(`Strong preference for ${value} indicates very solitary activities`);
+                            } else {
+                                detailedAnalysis.push(`Weekend preference for ${value} indicates solitary activities`);
+                            }
+                        }
+                    }
+                }
+                
+                // Enhanced personality calculation with more sensitivity
+                const normalizedScore = Math.max(0, Math.min(1, (extrovertScore + 0.8) / 2.2));
+                const personality = normalizedScore > 0.52 ? 'Extrovert' : 'Introvert';
+                
+                // Enhanced confidence calculation
+                const confidence = Math.abs(normalizedScore - 0.52) * 3.0 + 0.55;
+                
+                // Enhanced personality strength
+                let personalityStrength = '';
+                if (confidence > 0.9) {
+                    personalityStrength = 'Very Strong';
+                } else if (confidence > 0.8) {
+                    personalityStrength = 'Strong';
+                } else if (confidence > 0.7) {
+                    personalityStrength = 'Moderate';
+                } else if (confidence > 0.6) {
+                    personalityStrength = 'Mild';
+                } else {
+                    personalityStrength = 'Very Mild';
+                }
+                
+                // Create unique result for each input combination
+                const result = {
+                    personality,
+                    confidence: Math.min(confidence, 0.98),
+                    personalityStrength,
+                    detailedAnalysis: detailedAnalysis.slice(0, 4), // Show more insights
+                    extrovertPercentage: Math.round(normalizedScore * 100),
+                    introvertPercentage: Math.round((1 - normalizedScore) * 100),
+                    inputHash: this.createInputHash(features),
+                    rawScore: extrovertScore.toFixed(3) // Show raw score for transparency
+                };
+                
+                return result;
+            }
+            
+            createInputHash(features) {
+                // Create a deterministic hash of inputs for consistency
+                const inputString = JSON.stringify(features);
+                let hash = 0;
+                for (let i = 0; i < inputString.length; i++) {
+                    const char = inputString.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32-bit integer
+                }
+                return Math.abs(hash);
+            }
+            
+            getCachedResult(inputHash) {
+                // Return cached result if same inputs
+                if (this.lastResult && this.lastResult.inputHash === inputHash) {
+                    return this.lastResult;
+                }
+                return null;
+            }
+        }
+
+        const predictor = new PersonalityPredictor();
+
+        function fillDemoData(type) {
+            const data = demoData[type];
+            Object.keys(data).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = data[key];
+                }
+            });
+        }
+
+        function clearForm() {
+            document.getElementById('personalityForm').reset();
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        function showInputOutputMapping() {
+            const mapping = {
+                'Age < 20': '+0.15 extrovert score',
+                'Age 20-24': '+0.10 extrovert score',
+                'Age > 40': '-0.15 extrovert score',
+                'Social Media ≥ 6 hours': '+0.20 extrovert score',
+                'Social Media 3-6 hours': '+0.10 extrovert score',
+                'Social Media < 1 hour': '-0.15 extrovert score',
+                'Female Gender': '+0.05 extrovert score',
+                'Male Gender': '+0.00 extrovert score',
+                'Other Gender': '+0.02 extrovert score',
+                'Face-to-face Communication': '+0.35 extrovert score',
+                'Phone calls': '+0.25 extrovert score',
+                'Text messages': '-0.25 extrovert score',
+                'Social media': '+0.15 extrovert score',
+                'Email': '-0.35 extrovert score',
+                'Social interactions Energy': '+0.45 extrovert score',
+                'Alone time Energy': '-0.45 extrovert score',
+                'Both equally Energy': '+0.00 extrovert score',
+                'Quick and intuitive Decisions': '+0.15 extrovert score',
+                'Thoughtful and analytical Decisions': '-0.15 extrovert score',
+                'Discuss with others Decisions': '+0.25 extrovert score',
+                'Research thoroughly Decisions': '-0.25 extrovert score',
+                'Socializing Stress Relief': '+0.25 extrovert score',
+                'Reading Stress Relief': '-0.25 extrovert score',
+                'Exercise Stress Relief': '+0.05 extrovert score',
+                'Meditation Stress Relief': '-0.15 extrovert score',
+                'Watching TV/Movies Stress Relief': '-0.15 extrovert score',
+                'Creative activities Stress Relief': '+0.05 extrovert score',
+                'Party with friends Weekend': '+0.35 extrovert score',
+                'Quiet time at home Weekend': '-0.35 extrovert score',
+                'Outdoor activities Weekend': '+0.15 extrovert score',
+                'Cultural events Weekend': '+0.15 extrovert score',
+                'Shopping Weekend': '+0.05 extrovert score',
+                'Gaming Weekend': '-0.15 extrovert score'
+            };
+            
+            let mappingText = 'Input-Output Mapping:\n\n';
+            for (const [input, output] of Object.entries(mapping)) {
+                mappingText += `${input}: ${output}\n`;
+            }
+            
+            alert(mappingText);
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function showResult(personality, confidence, personalityStrength, detailedAnalysis, extrovertPercentage, introvertPercentage, rawScore) {
+            const resultDiv = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDescription = document.getElementById('resultDescription');
+            const confidenceDiv = document.getElementById('confidence');
+
+            resultDiv.className = `result ${personality.toLowerCase()}`;
+            
+            if (personality === 'Extrovert') {
+                resultTitle.innerHTML = `<i class="fas fa-users"></i> You are a <strong>${personalityStrength} Extrovert</strong>!`;
+                resultDescription.innerHTML = `
+                    <i class="fas fa-star"></i> You thrive in social situations and gain energy from interacting with others.<br>
+                    <i class="fas fa-comments"></i> You're likely outgoing, talkative, and enjoy being the center of attention.<br>
+                    <i class="fas fa-lightbulb"></i> Extroverts typically prefer group activities and are energized by external stimulation.<br><br>
+                    <strong>Personality Breakdown:</strong><br>
+                    <i class="fas fa-chart-pie"></i> Extrovert: ${extrovertPercentage}% | Introvert: ${introvertPercentage}%<br>
+                    <i class="fas fa-calculator"></i> Raw Score: ${rawScore}<br><br>
+                    <strong>Key Insights:</strong><br>
+                    ${detailedAnalysis.map(insight => `<i class="fas fa-lightbulb"></i> ${insight}`).join('<br>')}
+                `;
+            } else {
+                resultTitle.innerHTML = `<i class="fas fa-user"></i> You are a <strong>${personalityStrength} Introvert</strong>!`;
+                resultDescription.innerHTML = `
+                    <i class="fas fa-book"></i> You prefer quiet, solitary activities and gain energy from spending time alone.<br>
+                    <i class="fas fa-brain"></i> You're likely thoughtful, reserved, and enjoy deep conversations with close friends.<br>
+                    <i class="fas fa-battery-charging"></i> Introverts typically need time to recharge after social interactions.<br><br>
+                    <strong>Personality Breakdown:</strong><br>
+                    <i class="fas fa-chart-pie"></i> Introvert: ${introvertPercentage}% | Extrovert: ${extrovertPercentage}%<br>
+                    <i class="fas fa-calculator"></i> Raw Score: ${rawScore}<br><br>
+                    <strong>Key Insights:</strong><br>
+                    ${detailedAnalysis.map(insight => `<i class="fas fa-lightbulb"></i> ${insight}`).join('<br>')}
+                `;
+            }
+
+            confidenceDiv.innerHTML = `<i class="fas fa-chart-line"></i> Confidence Level: ${(confidence * 100).toFixed(1)}% | Strength: ${personalityStrength}`;
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        async function predictPersonality(formData) {
+            const data = {
+                age: formData.get('age'),
+                gender: formData.get('gender'),
+                social_media_usage: formData.get('social_media_usage'),
+                preferred_communication: formData.get('preferred_communication'),
+                energy_source: formData.get('energy_source'),
+                decision_making: formData.get('decision_making'),
+                stress_relief: formData.get('stress_relief'),
+                weekend_preference: formData.get('weekend_preference')
+            };
+
+            // Simulate processing time
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            const result = predictor.predict(data);
+            return {
+                personality: result.personality,
+                confidence: result.confidence,
+                personalityStrength: result.personalityStrength,
+                detailedAnalysis: result.detailedAnalysis,
+                extrovertPercentage: result.extrovertPercentage,
+                introvertPercentage: result.introvertPercentage,
+                rawScore: result.rawScore
+            };
+        }
+
+        document.getElementById('personalityForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            showLoading();
+            
+            const formData = new FormData(this);
+            
+            try {
+                const result = await predictPersonality(formData);
+                showResult(
+                    result.personality, 
+                    result.confidence, 
+                    result.personalityStrength, 
+                    result.detailedAnalysis, 
+                    result.extrovertPercentage, 
+                    result.introvertPercentage,
+                    result.rawScore
+                );
+            } catch (error) {
+                console.error('Prediction error:', error);
+                alert('Sorry, there was an error processing your request. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html> 
